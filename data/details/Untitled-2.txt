@@ -1,0 +1,15 @@
+python build_schema.py data/t.jsonl
+
+
+python make_tokenizer.py data/t.jsonl
+
+
+python m1.py data/t.jsonl
+
+
+python m3.py data/t.jsonl
+
+
+python m4.py data/t.jsonl
+
+

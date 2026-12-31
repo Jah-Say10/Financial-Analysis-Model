@@ -1,0 +1,324 @@
+## Financial analysis Model
+
+Four module in one llm struture.
+
+First the user would provide the financial statement as json
+
+After one promt the four execule sequentially
+
+Module 1: Type of Analysis & Variable identification
+Module 2: Deterministic Ratio Calculation engin
+Module 3: Financial interpretation of Ratios
+Module 4: Full financial analysis agent
+
+All of this in one transformer seperated:
+
+ - the first module would learn to give ONLY json format
+{
+  "module": 1,
+  "analysis_types": [
+    "liquidity",
+    "profitability",
+    "solvency",
+    "efficiency",
+    "cash_flow"
+  ],
+  "variables": {
+    "revenue": 1000000,
+    "net_income": 90000,
+    "current_assets": 500000,
+    "inventory": 200000,
+    "current_liabilities": 300000,
+    "total_assets": 1200000,
+    "total_liabilities": 700000,
+    "total_equity": 500000,
+    "operating_income": 90000,
+    "interest_expense": 18000
+  },
+  "missing_variables": [],
+  "data_period": {
+    "start": null,
+    "end": null
+  },
+  "validation_status": "valid"
+}
+this format should be forced, now the model has to learn the content of analysis types and varibles involved.
+
+- the second would take output of the first and make the calculation.
+{
+  "module": 2,
+  "ratios": {
+    "current_ratio": {
+      "value": 1.67,
+      "unit": "times",
+      "status": "calculated"
+    },
+    "quick_ratio": {
+      "value": 1.0,
+      "unit": "times",
+      "status": "calculated"
+    },
+    "net_profit_margin": {
+      "value": 9.0,
+      "unit": "percentage",
+      "status": "calculated"
+    },
+    "return_on_assets": {
+      "value": 7.5,
+      "unit": "percentage",
+      "status": "calculated"
+    },
+    "return_on_equity": {
+      "value": 18.0,
+      "unit": "percentage",
+      "status": "calculated"
+    },
+    "debt_ratio": {
+      "value": 58.33,
+      "unit": "percentage",
+      "status": "calculated"
+    },
+    "interest_coverage": {
+      "value": 5.0,
+      "unit": "times",
+      "status": "calculated"
+    }
+  }
+}
+this is deterministic so should be eazy.
+
+- the third module give the intepretation of the ratio calculation in module 2:
+{
+  "module": 3,
+  "interpretations": {
+    "current_ratio": {
+      "value": 1.67,
+      "assessment": "Positive",
+      "risk_level": "Moderate",
+      "what_it_measures": "Short-term liquidity",
+      "explanation": "Current assets exceed current liabilities.",
+      "financial_implication": "The company has a reasonable capacity to meet short-term obligations.",
+      "strength": true,
+      "limitation": "Liquidity depends partly on collecting receivables and converting inventory.",
+      "confidence": "High"
+    }
+  }
+}
+the json structure gotta be fixed somehow this only interpration inside
+
+- last module should take the output of last make humain comprehensible analysis (eventually table, plot...)
+Module 4 synthesizes all the information into a coherent financial diagnosis.
+Input
+It receives:
+
+Original financial statement.
+
+Module 1 output.
+Module 2 output.
+Module 3 output.
+
+Output
+1. Executive summary
+Overall financial condition, major strengths and critical weaknesses.
+2. Financial performance analysis
+Liquidity, profitability, solvency, efficiency and cash flow.
+3. Financial ratio dashboard
+Tables, visualizations, ratio values and assessments.
+4. Risk identification
+Liquidity risk, debt exposure, profitability pressure and operational weaknesses.
+5. Strategic recommendations
+Actionable recommendations linked to identified financial weaknesses.
+6. Final financial diagnosis
+Overall financial position and conclusion.
+
+you help build the dataset as jsonl one like look like this:
+[
+  {
+    "id": "4SIJ.J_2014_m1_single",
+    "module": 1,
+    "task": "single",
+    "instruction": "Module 1: identify the analysis types and variables. Return JSON only. Analyze the solvency of this company.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"financial_statement\":{\"revenue\":195.267953,\"cost_of_sales\":82.539364,\"gross_profit\":112.728589,\"ebitda\":46.609091,\"operating_income\":32.622798,\"interest_expense\":2.209318,\"pretax_income\":30.521579,\"income_tax\":3.798194,\"net_income\":26.723385,\"net_income_to_common\":26.747651,\"total_assets\":260.010712,\"non_current_assets\":16.601154,\"current_assets\":243.409558,\"trade_receivables\":189.273692,\"cash_and_short_term_investments\":54.135866,\"total_equity\":111.117199,\"common_equity\":111.062758,\"non_current_liabilities\":42.378772,\"long_term_debt\":0.0,\"total_debt\":0.0,\"net_debt\":-54.135866,\"current_liabilities\":106.514741,\"trade_payables\":77.084406,\"total_liabilities\":148.893513,\"operating_cash_flow\":17.043785,\"capital_expenditure\":7.747606,\"dividends_paid\":1.407685}}",
+    "output": "{\"module\":1,\"analysis_types\":[\"solvency\"],\"variables\":{\"total_assets\":260.010712,\"total_equity\":111.117199,\"interest_expense\":2.209318,\"total_debt\":0.0,\"total_liabilities\":148.893513,\"net_debt\":-54.135866,\"ebitda\":46.609091,\"operating_income\":32.622798,\"long_term_debt\":0.0,\"non_current_liabilities\":42.378772,\"non_current_assets\":16.601154},\"missing_variables\":[],\"data_period\":{\"start\":\"2014\",\"end\":\"2014\"},\"validation_status\":\"valid\"}"
+  },
+  {
+    "id": "4SIJ.J_2014_m1_multi",
+    "module": 1,
+    "task": "multi",
+    "instruction": "Module 1: identify the analysis types and variables. Return JSON only. Examine the profitability, liquidity, solvency and cash flow of this company.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"financial_statement\":{\"revenue\":195.267953,\"cost_of_sales\":82.539364,\"gross_profit\":112.728589,\"ebitda\":46.609091,\"operating_income\":32.622798,\"interest_expense\":2.209318,\"pretax_income\":30.521579,\"income_tax\":3.798194,\"net_income\":26.723385,\"net_income_to_common\":26.747651,\"total_assets\":260.010712,\"non_current_assets\":16.601154,\"current_assets\":243.409558,\"trade_receivables\":189.273692,\"cash_and_short_term_investments\":54.135866,\"total_equity\":111.117199,\"common_equity\":111.062758,\"non_current_liabilities\":42.378772,\"long_term_debt\":0.0,\"total_debt\":0.0,\"net_debt\":-54.135866,\"current_liabilities\":106.514741,\"trade_payables\":77.084406,\"total_liabilities\":148.893513,\"operating_cash_flow\":17.043785,\"capital_expenditure\":7.747606,\"dividends_paid\":1.407685}}",
+    "output": "{\"module\":1,\"analysis_types\":[\"profitability\",\"liquidity\",\"solvency\",\"cash_flow\"],\"variables\":{\"ebitda\":46.609091,\"revenue\":195.267953,\"gross_profit\":112.728589,\"operating_income\":32.622798,\"net_income\":26.723385,\"income_tax\":3.798194,\"pretax_income\":30.521579,\"total_assets\":260.010712,\"total_equity\":111.117199,\"total_debt\":0.0,\"interest_expense\":2.209318,\"current_assets\":243.409558,\"current_liabilities\":106.514741,\"cash_and_short_term_investments\":54.135866,\"total_liabilities\":148.893513,\"net_debt\":-54.135866,\"long_term_debt\":0.0,\"non_current_liabilities\":42.378772,\"non_current_assets\":16.601154,\"operating_cash_flow\":17.043785,\"capital_expenditure\":7.747606,\"dividends_paid\":1.407685},\"missing_variables\":[\"staff_costs\",\"inventory\"],\"data_period\":{\"start\":\"2014\",\"end\":\"2014\"},\"validation_status\":\"partial\"}"
+  },
+  {
+    "id": "4SIJ.J_2014_m1_full",
+    "module": 1,
+    "task": "full",
+    "instruction": "Module 1: identify the analysis types and variables. Return JSON only. Analyze the company's overall financial health.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"financial_statement\":{\"revenue\":195.267953,\"cost_of_sales\":82.539364,\"gross_profit\":112.728589,\"ebitda\":46.609091,\"operating_income\":32.622798,\"interest_expense\":2.209318,\"pretax_income\":30.521579,\"income_tax\":3.798194,\"net_income\":26.723385,\"net_income_to_common\":26.747651,\"total_assets\":260.010712,\"non_current_assets\":16.601154,\"current_assets\":243.409558,\"trade_receivables\":189.273692,\"cash_and_short_term_investments\":54.135866,\"total_equity\":111.117199,\"common_equity\":111.062758,\"non_current_liabilities\":42.378772,\"long_term_debt\":0.0,\"total_debt\":0.0,\"net_debt\":-54.135866,\"current_liabilities\":106.514741,\"trade_payables\":77.084406,\"total_liabilities\":148.893513,\"operating_cash_flow\":17.043785,\"capital_expenditure\":7.747606,\"dividends_paid\":1.407685}}",
+    "output": "{\"module\":1,\"analysis_types\":[\"profitability\",\"liquidity\",\"solvency\",\"efficiency\",\"cash_flow\"],\"variables\":{\"ebitda\":46.609091,\"revenue\":195.267953,\"gross_profit\":112.728589,\"operating_income\":32.622798,\"net_income\":26.723385,\"income_tax\":3.798194,\"pretax_income\":30.521579,\"total_assets\":260.010712,\"total_equity\":111.117199,\"total_debt\":0.0,\"interest_expense\":2.209318,\"current_assets\":243.409558,\"current_liabilities\":106.514741,\"cash_and_short_term_investments\":54.135866,\"total_liabilities\":148.893513,\"net_debt\":-54.135866,\"long_term_debt\":0.0,\"non_current_liabilities\":42.378772,\"non_current_assets\":16.601154,\"cost_of_sales\":82.539364,\"trade_receivables\":189.273692,\"trade_payables\":77.084406,\"operating_cash_flow\":17.043785,\"capital_expenditure\":7.747606,\"dividends_paid\":1.407685},\"missing_variables\":[\"staff_costs\",\"inventory\"],\"data_period\":{\"start\":\"2014\",\"end\":\"2014\"},\"validation_status\":\"partial\"}"
+  },
+  {
+    "id": "4SIJ.J_2014_m2_profitability",
+    "module": 2,
+    "task": "profitability",
+    "instruction": "Module 2: calculate the ratios. Return JSON only.",
+    "input": "{\"module\":1,\"analysis_types\":[\"profitability\"],\"variables\":{\"ebitda\":46.609091,\"revenue\":195.267953,\"gross_profit\":112.728589,\"operating_income\":32.622798,\"net_income\":26.723385,\"income_tax\":3.798194,\"pretax_income\":30.521579,\"total_assets\":260.010712,\"total_equity\":111.117199,\"total_debt\":0.0},\"missing_variables\":[\"staff_costs\"]}",
+    "output": "{\"module\":2,\"ratios\":{\"value_added_ratio\":{\"value\":null,\"unit\":\"percentage\",\"status\":\"missing_variable\"},\"staff_cost_ratio\":{\"value\":null,\"unit\":\"percentage\",\"status\":\"missing_variable\"},\"gross_margin\":{\"value\":57.73,\"unit\":\"percentage\",\"status\":\"calculated\"},\"ebitda_margin\":{\"value\":23.87,\"unit\":\"percentage\",\"status\":\"calculated\"},\"operating_margin\":{\"value\":16.71,\"unit\":\"percentage\",\"status\":\"calculated\"},\"net_profit_margin\":{\"value\":13.69,\"unit\":\"percentage\",\"status\":\"calculated\"},\"effective_tax_rate\":{\"value\":12.44,\"unit\":\"percentage\",\"status\":\"calculated\"},\"return_on_assets\":{\"value\":10.28,\"unit\":\"percentage\",\"status\":\"calculated\"},\"return_on_capital_employed\":{\"value\":29.36,\"unit\":\"percentage\",\"status\":\"calculated\"},\"return_on_equity\":{\"value\":24.05,\"unit\":\"percentage\",\"status\":\"calculated\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m3_profitability",
+    "module": 3,
+    "task": "profitability",
+    "instruction": "Module 3: interpret the calculated ratios. Return JSON only.",
+    "input": "{\"financial_company\":false,\"module\":2,\"ratios\":{\"gross_margin\":{\"value\":57.73,\"unit\":\"percentage\",\"status\":\"calculated\"},\"ebitda_margin\":{\"value\":23.87,\"unit\":\"percentage\",\"status\":\"calculated\"},\"operating_margin\":{\"value\":16.71,\"unit\":\"percentage\",\"status\":\"calculated\"},\"net_profit_margin\":{\"value\":13.69,\"unit\":\"percentage\",\"status\":\"calculated\"},\"effective_tax_rate\":{\"value\":12.44,\"unit\":\"percentage\",\"status\":\"calculated\"},\"return_on_assets\":{\"value\":10.28,\"unit\":\"percentage\",\"status\":\"calculated\"},\"return_on_capital_employed\":{\"value\":29.36,\"unit\":\"percentage\",\"status\":\"calculated\"},\"return_on_equity\":{\"value\":24.05,\"unit\":\"percentage\",\"status\":\"calculated\"}}}",
+    "output": "{\"module\":3,\"interpretations\":{\"gross_margin\":{\"value\":57.73,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Margin left after cost of sales\",\"explanation\":\"The gross margin stands at 57.73%. It is above the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a distinct advantage for the company.\",\"strength\":true,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"},\"ebitda_margin\":{\"value\":23.87,\"assessment\":\"Positive\",\"risk_level\":\"Low\",\"what_it_measures\":\"Operating performance before depreciation and financing\",\"explanation\":\"The EBITDA margin stands at 23.87%. Among listed African non-financial companies, this is between the median and the upper quartile.\",\"financial_implication\":\"This indicates a reasonably sound position.\",\"strength\":true,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"},\"operating_margin\":{\"value\":16.71,\"assessment\":\"Positive\",\"risk_level\":\"Low\",\"what_it_measures\":\"Operating performance after depreciation\",\"explanation\":\"The operating margin stands at 16.71%. It is between the median and the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a supportive factor for financial health.\",\"strength\":true,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"},\"net_profit_margin\":{\"value\":13.69,\"assessment\":\"Positive\",\"risk_level\":\"Low\",\"what_it_measures\":\"Share of revenue retained as net income\",\"explanation\":\"The net profit margin stands at 13.69%. It is between the median and the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a supportive factor for financial health.\",\"strength\":true,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"},\"effective_tax_rate\":{\"value\":12.44,\"assessment\":\"Watch\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Tax charge relative to pre-tax income\",\"explanation\":\"The effective tax rate stands at 12.44%. Among listed African non-financial companies, this is below the lower quartile.\",\"financial_implication\":\"This indicates an unusual level that needs to be explained by the business context.\",\"strength\":false,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"},\"return_on_assets\":{\"value\":10.28,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Net income generated per unit of assets\",\"explanation\":\"The return on assets stands at 10.28%. It is above the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates a distinct advantage for the company.\",\"strength\":true,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"},\"return_on_capital_employed\":{\"value\":29.36,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Pre-tax return on invested capital\",\"explanation\":\"The return on capital employed stands at 29.36%. Among listed African non-financial companies, this is above the upper quartile.\",\"financial_implication\":\"This indicates a clear strength relative to peers.\",\"strength\":true,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"},\"return_on_equity\":{\"value\":24.05,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Return earned for shareholders\",\"explanation\":\"The return on equity stands at 24.05%. It is above the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates a distinct advantage for the company.\",\"strength\":true,\"limitation\":\"One year of results may include non-recurring items.\",\"confidence\":\"High\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m4_section_profitability",
+    "module": 4,
+    "task": "section_profitability",
+    "instruction": "Module 4: write the financial analysis in clear English. Write the profitability section.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"interpretations\":{\"gross_margin\":{\"value\":57.73,\"assessment\":\"Strong\",\"explanation\":\"The gross margin stands at 57.73%. It is above the upper quartile of listed African non-financial companies.\"},\"ebitda_margin\":{\"value\":23.87,\"assessment\":\"Positive\",\"explanation\":\"The EBITDA margin stands at 23.87%. Among listed African non-financial companies, this is between the median and the upper quartile.\"},\"operating_margin\":{\"value\":16.71,\"assessment\":\"Positive\",\"explanation\":\"The operating margin stands at 16.71%. It is between the median and the upper quartile of listed African non-financial companies.\"},\"net_profit_margin\":{\"value\":13.69,\"assessment\":\"Positive\",\"explanation\":\"The net profit margin stands at 13.69%. It is between the median and the upper quartile of listed African non-financial companies.\"},\"effective_tax_rate\":{\"value\":12.44,\"assessment\":\"Watch\",\"explanation\":\"The effective tax rate stands at 12.44%. Among listed African non-financial companies, this is below the lower quartile.\"},\"return_on_assets\":{\"value\":10.28,\"assessment\":\"Strong\",\"explanation\":\"The return on assets stands at 10.28%. It is above the upper quartile of listed African non-financial companies.\"},\"return_on_capital_employed\":{\"value\":29.36,\"assessment\":\"Strong\",\"explanation\":\"The return on capital employed stands at 29.36%. Among listed African non-financial companies, this is above the upper quartile.\"},\"return_on_equity\":{\"value\":24.05,\"assessment\":\"Strong\",\"explanation\":\"The return on equity stands at 24.05%. It is above the upper quartile of listed African non-financial companies.\"}}}",
+    "output": "## Profitability analysis\nOverall profitability is a relative strength.\n- Gross margin of 57.73%: strong. It is above the upper quartile of listed African non-financial companies.\n- EBITDA margin of 23.87%: positive. Among listed African non-financial companies, this is between the median and the upper quartile.\n- Operating margin of 16.71%: positive. It is between the median and the upper quartile of listed African non-financial companies.\n- Net profit margin of 13.69%: positive. It is between the median and the upper quartile of listed African non-financial companies.\n- Effective tax rate of 12.44%: watch. Among listed African non-financial companies, this is below the lower quartile.\n- Return on assets of 10.28%: strong. It is above the upper quartile of listed African non-financial companies.\n- Return on capital employed of 29.36%: strong. Among listed African non-financial companies, this is above the upper quartile.\n- Return on equity of 24.05%: strong. It is above the upper quartile of listed African non-financial companies."
+  },
+  {
+    "id": "4SIJ.J_2014_m2_liquidity",
+    "module": 2,
+    "task": "liquidity",
+    "instruction": "Module 2: calculate the ratios. Return JSON only.",
+    "input": "{\"module\":1,\"analysis_types\":[\"liquidity\"],\"variables\":{\"current_assets\":243.409558,\"current_liabilities\":106.514741,\"cash_and_short_term_investments\":54.135866,\"total_assets\":260.010712},\"missing_variables\":[\"inventory\"]}",
+    "output": "{\"module\":2,\"ratios\":{\"current_ratio\":{\"value\":2.29,\"unit\":\"times\",\"status\":\"calculated\"},\"quick_ratio\":{\"value\":null,\"unit\":\"times\",\"status\":\"missing_variable\"},\"cash_ratio\":{\"value\":0.51,\"unit\":\"times\",\"status\":\"calculated\"},\"working_capital_to_assets\":{\"value\":52.65,\"unit\":\"percentage\",\"status\":\"calculated\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m3_liquidity",
+    "module": 3,
+    "task": "liquidity",
+    "instruction": "Module 3: interpret the calculated ratios. Return JSON only.",
+    "input": "{\"financial_company\":false,\"module\":2,\"ratios\":{\"current_ratio\":{\"value\":2.29,\"unit\":\"times\",\"status\":\"calculated\"},\"cash_ratio\":{\"value\":0.51,\"unit\":\"times\",\"status\":\"calculated\"},\"working_capital_to_assets\":{\"value\":52.65,\"unit\":\"percentage\",\"status\":\"calculated\"}}}",
+    "output": "{\"module\":3,\"interpretations\":{\"current_ratio\":{\"value\":2.29,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Short-term liquidity\",\"explanation\":\"Current assets exceed current liabilities. It is above the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates a distinct advantage for the company.\",\"strength\":true,\"limitation\":\"A year-end balance does not show the timing of cash flows during the year.\",\"confidence\":\"High\"},\"cash_ratio\":{\"value\":0.51,\"assessment\":\"Positive\",\"risk_level\":\"Low\",\"what_it_measures\":\"Coverage of current liabilities by cash\",\"explanation\":\"The cash ratio stands at 0.51x. Among listed African non-financial companies, this is between the median and the upper quartile.\",\"financial_implication\":\"This indicates a supportive factor for financial health.\",\"strength\":true,\"limitation\":\"A year-end balance does not show the timing of cash flows during the year.\",\"confidence\":\"High\"},\"working_capital_to_assets\":{\"value\":52.65,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Safety margin in short-term financing\",\"explanation\":\"The working capital to assets stands at 52.65%. Among listed African non-financial companies, this is above the upper quartile.\",\"financial_implication\":\"This indicates a clear strength relative to peers.\",\"strength\":true,\"limitation\":\"A year-end balance does not show the timing of cash flows during the year.\",\"confidence\":\"High\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m4_section_liquidity",
+    "module": 4,
+    "task": "section_liquidity",
+    "instruction": "Module 4: write the financial analysis in clear English. Write the liquidity section.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"interpretations\":{\"current_ratio\":{\"value\":2.29,\"assessment\":\"Strong\",\"explanation\":\"Current assets exceed current liabilities. It is above the upper quartile of listed African non-financial companies.\"},\"cash_ratio\":{\"value\":0.51,\"assessment\":\"Positive\",\"explanation\":\"The cash ratio stands at 0.51x. Among listed African non-financial companies, this is between the median and the upper quartile.\"},\"working_capital_to_assets\":{\"value\":52.65,\"assessment\":\"Strong\",\"explanation\":\"The working capital to assets stands at 52.65%. Among listed African non-financial companies, this is above the upper quartile.\"}}}",
+    "output": "## Liquidity analysis\nOverall liquidity is a relative strength.\n- Current ratio of 2.29x: strong. Current assets exceed current liabilities. It is above the upper quartile of listed African non-financial companies.\n- Cash ratio of 0.51x: positive. Among listed African non-financial companies, this is between the median and the upper quartile.\n- Working capital to assets of 52.65%: strong. Among listed African non-financial companies, this is above the upper quartile."
+  },
+  {
+    "id": "4SIJ.J_2014_m2_solvency",
+    "module": 2,
+    "task": "solvency",
+    "instruction": "Module 2: calculate the ratios. Return JSON only.",
+    "input": "{\"module\":1,\"analysis_types\":[\"solvency\"],\"variables\":{\"total_assets\":260.010712,\"total_equity\":111.117199,\"interest_expense\":2.209318,\"total_debt\":0.0,\"total_liabilities\":148.893513,\"net_debt\":-54.135866,\"ebitda\":46.609091,\"operating_income\":32.622798,\"long_term_debt\":0.0,\"non_current_liabilities\":42.378772,\"non_current_assets\":16.601154},\"missing_variables\":[]}",
+    "output": "{\"module\":2,\"ratios\":{\"equity_multiplier\":{\"value\":2.34,\"unit\":\"times\",\"status\":\"calculated\"},\"cost_of_debt\":{\"value\":null,\"unit\":\"percentage\",\"status\":\"not_meaningful_denominator\"},\"equity_ratio\":{\"value\":42.74,\"unit\":\"percentage\",\"status\":\"calculated\"},\"debt_ratio\":{\"value\":57.26,\"unit\":\"percentage\",\"status\":\"calculated\"},\"debt_to_equity\":{\"value\":0.0,\"unit\":\"times\",\"status\":\"calculated\"},\"net_debt_to_equity\":{\"value\":-0.49,\"unit\":\"times\",\"status\":\"calculated\"},\"net_debt_to_ebitda\":{\"value\":-1.16,\"unit\":\"times\",\"status\":\"calculated\"},\"interest_coverage\":{\"value\":14.77,\"unit\":\"times\",\"status\":\"calculated\"},\"short_term_debt_share\":{\"value\":null,\"unit\":\"percentage\",\"status\":\"not_meaningful_denominator\"},\"stable_funding_coverage\":{\"value\":9.25,\"unit\":\"times\",\"status\":\"calculated\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m3_solvency",
+    "module": 3,
+    "task": "solvency",
+    "instruction": "Module 3: interpret the calculated ratios. Return JSON only.",
+    "input": "{\"financial_company\":false,\"module\":2,\"ratios\":{\"equity_multiplier\":{\"value\":2.34,\"unit\":\"times\",\"status\":\"calculated\"},\"equity_ratio\":{\"value\":42.74,\"unit\":\"percentage\",\"status\":\"calculated\"},\"debt_ratio\":{\"value\":57.26,\"unit\":\"percentage\",\"status\":\"calculated\"},\"debt_to_equity\":{\"value\":0.0,\"unit\":\"times\",\"status\":\"calculated\"},\"net_debt_to_equity\":{\"value\":-0.49,\"unit\":\"times\",\"status\":\"calculated\"},\"net_debt_to_ebitda\":{\"value\":-1.16,\"unit\":\"times\",\"status\":\"calculated\"},\"interest_coverage\":{\"value\":14.77,\"unit\":\"times\",\"status\":\"calculated\"},\"stable_funding_coverage\":{\"value\":9.25,\"unit\":\"times\",\"status\":\"calculated\"}}}",
+    "output": "{\"module\":3,\"interpretations\":{\"equity_multiplier\":{\"value\":2.34,\"assessment\":\"Neutral\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Assets financed per unit of equity\",\"explanation\":\"The equity multiplier stands at 2.34x. It is between the median and the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates a position in line with the lower half of peers or without a clear signal.\",\"strength\":false,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments.\",\"confidence\":\"High\"},\"equity_ratio\":{\"value\":42.74,\"assessment\":\"Neutral\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Share of assets financed by equity\",\"explanation\":\"The equity ratio stands at 42.74%. Among listed African non-financial companies, this is between the lower quartile and the median.\",\"financial_implication\":\"This represents no strong signal in either direction.\",\"strength\":false,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments.\",\"confidence\":\"High\"},\"debt_ratio\":{\"value\":57.26,\"assessment\":\"Neutral\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Share of assets financed by liabilities\",\"explanation\":\"The debt ratio stands at 57.26%. It is between the median and the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a position in line with the lower half of peers or without a clear signal.\",\"strength\":false,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments.\",\"confidence\":\"High\"},\"debt_to_equity\":{\"value\":0.0,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Financial debt relative to equity\",\"explanation\":\"The debt to equity stands at 0.00x. It is below the lower quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a clear strength relative to peers.\",\"strength\":true,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments.\",\"confidence\":\"High\"},\"net_debt_to_equity\":{\"value\":-0.49,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Net debt relative to equity\",\"explanation\":\"The company holds more cash than financial debt. Among listed African non-financial companies, this is below the lower quartile.\",\"financial_implication\":\"This represents a clear strength relative to peers.\",\"strength\":true,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments.\",\"confidence\":\"High\"},\"net_debt_to_ebitda\":{\"value\":-1.16,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Years of EBITDA needed to repay net debt\",\"explanation\":\"The company is in a net cash position. It is below the lower quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a distinct advantage for the company.\",\"strength\":true,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments.\",\"confidence\":\"High\"},\"interest_coverage\":{\"value\":14.77,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Number of times operating income covers interest\",\"explanation\":\"Operating income covers the interest charge. It is above the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates a clear strength relative to peers.\",\"strength\":true,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments.\",\"confidence\":\"High\"},\"stable_funding_coverage\":{\"value\":9.25,\"assessment\":\"Strong\",\"risk_level\":\"Low\",\"what_it_measures\":\"Funding of non-current assets by stable resources\",\"explanation\":\"Stable resources cover non-current assets. Among listed African non-financial companies, this is above the upper quartile.\",\"financial_implication\":\"This represents a distinct advantage for the company.\",\"strength\":true,\"limitation\":\"Book values do not show debt maturities in detail or off-balance-sheet commitments. The value is an extreme outlier and should be verified.\",\"confidence\":\"Low\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m4_section_solvency",
+    "module": 4,
+    "task": "section_solvency",
+    "instruction": "Module 4: write the financial analysis in clear English. Write the solvency section.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"interpretations\":{\"equity_multiplier\":{\"value\":2.34,\"assessment\":\"Neutral\",\"explanation\":\"The equity multiplier stands at 2.34x. It is between the median and the upper quartile of listed African non-financial companies.\"},\"equity_ratio\":{\"value\":42.74,\"assessment\":\"Neutral\",\"explanation\":\"The equity ratio stands at 42.74%. Among listed African non-financial companies, this is between the lower quartile and the median.\"},\"debt_ratio\":{\"value\":57.26,\"assessment\":\"Neutral\",\"explanation\":\"The debt ratio stands at 57.26%. It is between the median and the upper quartile of listed African non-financial companies.\"},\"debt_to_equity\":{\"value\":0.0,\"assessment\":\"Strong\",\"explanation\":\"The debt to equity stands at 0.00x. It is below the lower quartile of listed African non-financial companies.\"},\"net_debt_to_equity\":{\"value\":-0.49,\"assessment\":\"Strong\",\"explanation\":\"The company holds more cash than financial debt. Among listed African non-financial companies, this is below the lower quartile.\"},\"net_debt_to_ebitda\":{\"value\":-1.16,\"assessment\":\"Strong\",\"explanation\":\"The company is in a net cash position. It is below the lower quartile of listed African non-financial companies.\"},\"interest_coverage\":{\"value\":14.77,\"assessment\":\"Strong\",\"explanation\":\"Operating income covers the interest charge. It is above the upper quartile of listed African non-financial companies.\"},\"stable_funding_coverage\":{\"value\":9.25,\"assessment\":\"Strong\",\"explanation\":\"Stable resources cover non-current assets. Among listed African non-financial companies, this is above the upper quartile.\"}}}",
+    "output": "## Solvency analysis\nOverall solvency is a relative strength.\n- Equity multiplier of 2.34x: neutral. It is between the median and the upper quartile of listed African non-financial companies.\n- Equity ratio of 42.74%: neutral. Among listed African non-financial companies, this is between the lower quartile and the median.\n- Debt ratio of 57.26%: neutral. It is between the median and the upper quartile of listed African non-financial companies.\n- Debt to equity of 0.00x: strong. It is below the lower quartile of listed African non-financial companies.\n- Net debt to equity of -0.49x: strong. The company holds more cash than financial debt. Among listed African non-financial companies, this is below the lower quartile.\n- Net debt to EBITDA of -1.16x: strong. The company is in a net cash position. It is below the lower quartile of listed African non-financial companies.\n- Interest coverage of 14.77x: strong. Operating income covers the interest charge. It is above the upper quartile of listed African non-financial companies.\n- Stable funding coverage of 9.25x: strong. Stable resources cover non-current assets. Among listed African non-financial companies, this is above the upper quartile."
+  },
+  {
+    "id": "4SIJ.J_2014_m2_efficiency",
+    "module": 2,
+    "task": "efficiency",
+    "instruction": "Module 2: calculate the ratios. Return JSON only.",
+    "input": "{\"module\":1,\"analysis_types\":[\"efficiency\"],\"variables\":{\"revenue\":195.267953,\"total_assets\":260.010712,\"cost_of_sales\":82.539364,\"trade_receivables\":189.273692,\"trade_payables\":77.084406},\"missing_variables\":[\"inventory\"]}",
+    "output": "{\"module\":2,\"ratios\":{\"asset_turnover\":{\"value\":0.75,\"unit\":\"times\",\"status\":\"calculated\"},\"inventory_days\":{\"value\":null,\"unit\":\"days\",\"status\":\"missing_variable\"},\"receivable_days\":{\"value\":353.8,\"unit\":\"days\",\"status\":\"calculated\"},\"payable_days\":{\"value\":340.88,\"unit\":\"days\",\"status\":\"calculated\"},\"cash_conversion_cycle\":{\"value\":null,\"unit\":\"days\",\"status\":\"missing_variable\"},\"operating_working_capital_days\":{\"value\":null,\"unit\":\"days\",\"status\":\"missing_variable\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m3_efficiency",
+    "module": 3,
+    "task": "efficiency",
+    "instruction": "Module 3: interpret the calculated ratios. Return JSON only.",
+    "input": "{\"financial_company\":false,\"module\":2,\"ratios\":{\"asset_turnover\":{\"value\":0.75,\"unit\":\"times\",\"status\":\"calculated\"},\"receivable_days\":{\"value\":353.8,\"unit\":\"days\",\"status\":\"calculated\"},\"payable_days\":{\"value\":340.88,\"unit\":\"days\",\"status\":\"calculated\"}}}",
+    "output": "{\"module\":3,\"interpretations\":{\"asset_turnover\":{\"value\":0.75,\"assessment\":\"Positive\",\"risk_level\":\"Low\",\"what_it_measures\":\"Revenue generated per unit of assets\",\"explanation\":\"The asset turnover stands at 0.75x. It is between the median and the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a reasonably sound position.\",\"strength\":true,\"limitation\":\"Year-end balances can be affected by seasonality.\",\"confidence\":\"High\"},\"receivable_days\":{\"value\":353.8,\"assessment\":\"Weak\",\"risk_level\":\"High\",\"what_it_measures\":\"Average credit period granted to customers\",\"explanation\":\"The receivable days stands at 353.80 days. Among listed African non-financial companies, this is above the upper quartile.\",\"financial_implication\":\"This indicates a pressure point for the company.\",\"strength\":false,\"limitation\":\"Year-end balances can be affected by seasonality.\",\"confidence\":\"High\"},\"payable_days\":{\"value\":340.88,\"assessment\":\"Watch\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Average credit period obtained from suppliers\",\"explanation\":\"The payable days stands at 340.88 days. It is above the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates a level to examine with sector and strategy information.\",\"strength\":false,\"limitation\":\"Year-end balances can be affected by seasonality.\",\"confidence\":\"High\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m4_section_efficiency",
+    "module": 4,
+    "task": "section_efficiency",
+    "instruction": "Module 4: write the financial analysis in clear English. Write the efficiency section.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"interpretations\":{\"asset_turnover\":{\"value\":0.75,\"assessment\":\"Positive\",\"explanation\":\"The asset turnover stands at 0.75x. It is between the median and the upper quartile of listed African non-financial companies.\"},\"receivable_days\":{\"value\":353.8,\"assessment\":\"Weak\",\"explanation\":\"The receivable days stands at 353.80 days. Among listed African non-financial companies, this is above the upper quartile.\"},\"payable_days\":{\"value\":340.88,\"assessment\":\"Watch\",\"explanation\":\"The payable days stands at 340.88 days. It is above the upper quartile of listed African non-financial companies.\"}}}",
+    "output": "## Efficiency analysis\nOverall efficiency is mixed.\n- Asset turnover of 0.75x: positive. It is between the median and the upper quartile of listed African non-financial companies.\n- Receivable days of 353.80 days: weak. Among listed African non-financial companies, this is above the upper quartile.\n- Payable days of 340.88 days: watch. It is above the upper quartile of listed African non-financial companies."
+  },
+  {
+    "id": "4SIJ.J_2014_m2_cash_flow",
+    "module": 2,
+    "task": "cash_flow",
+    "instruction": "Module 2: calculate the ratios. Return JSON only.",
+    "input": "{\"module\":1,\"analysis_types\":[\"cash_flow\"],\"variables\":{\"operating_cash_flow\":17.043785,\"revenue\":195.267953,\"ebitda\":46.609091,\"capital_expenditure\":7.747606,\"total_debt\":0.0,\"dividends_paid\":1.407685,\"net_income\":26.723385,\"total_assets\":260.010712},\"missing_variables\":[]}",
+    "output": "{\"module\":2,\"ratios\":{\"operating_cash_flow_margin\":{\"value\":8.73,\"unit\":\"percentage\",\"status\":\"calculated\"},\"cash_conversion\":{\"value\":36.57,\"unit\":\"percentage\",\"status\":\"calculated\"},\"free_cash_flow_margin\":{\"value\":4.76,\"unit\":\"percentage\",\"status\":\"calculated\"},\"capex_intensity\":{\"value\":3.97,\"unit\":\"percentage\",\"status\":\"calculated\"},\"cash_flow_to_debt\":{\"value\":null,\"unit\":\"percentage\",\"status\":\"not_meaningful_denominator\"},\"payout_ratio\":{\"value\":5.27,\"unit\":\"percentage\",\"status\":\"calculated\"},\"accruals_to_assets\":{\"value\":3.72,\"unit\":\"percentage\",\"status\":\"calculated\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m3_cash_flow",
+    "module": 3,
+    "task": "cash_flow",
+    "instruction": "Module 3: interpret the calculated ratios. Return JSON only.",
+    "input": "{\"financial_company\":false,\"module\":2,\"ratios\":{\"operating_cash_flow_margin\":{\"value\":8.73,\"unit\":\"percentage\",\"status\":\"calculated\"},\"cash_conversion\":{\"value\":36.57,\"unit\":\"percentage\",\"status\":\"calculated\"},\"free_cash_flow_margin\":{\"value\":4.76,\"unit\":\"percentage\",\"status\":\"calculated\"},\"capex_intensity\":{\"value\":3.97,\"unit\":\"percentage\",\"status\":\"calculated\"},\"payout_ratio\":{\"value\":5.27,\"unit\":\"percentage\",\"status\":\"calculated\"},\"accruals_to_assets\":{\"value\":3.72,\"unit\":\"percentage\",\"status\":\"calculated\"}}}",
+    "output": "{\"module\":3,\"interpretations\":{\"operating_cash_flow_margin\":{\"value\":8.73,\"assessment\":\"Neutral\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Operating cash generated per unit of revenue\",\"explanation\":\"The operating cash flow margin stands at 8.73%. It is between the lower quartile and the median of listed African non-financial companies.\",\"financial_implication\":\"This indicates a position in line with the lower half of peers or without a clear signal.\",\"strength\":false,\"limitation\":\"Cash flows can be volatile from one year to the next.\",\"confidence\":\"High\"},\"cash_conversion\":{\"value\":36.57,\"assessment\":\"Neutral\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Share of EBITDA turned into operating cash\",\"explanation\":\"The cash conversion stands at 36.57%. It is between the lower quartile and the median of listed African non-financial companies.\",\"financial_implication\":\"This represents no strong signal in either direction.\",\"strength\":false,\"limitation\":\"Cash flows can be volatile from one year to the next.\",\"confidence\":\"High\"},\"free_cash_flow_margin\":{\"value\":4.76,\"assessment\":\"Positive\",\"risk_level\":\"Low\",\"what_it_measures\":\"Cash left after investment, relative to revenue\",\"explanation\":\"Operating cash flow covers capital expenditure. It is between the median and the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This represents a supportive factor for financial health.\",\"strength\":true,\"limitation\":\"Cash flows can be volatile from one year to the next.\",\"confidence\":\"High\"},\"capex_intensity\":{\"value\":3.97,\"assessment\":\"Neutral\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Investment effort relative to activity\",\"explanation\":\"The CAPEX intensity stands at 3.97%. It is between the lower quartile and the median of listed African non-financial companies.\",\"financial_implication\":\"This represents no strong signal in either direction.\",\"strength\":false,\"limitation\":\"Cash flows can be volatile from one year to the next.\",\"confidence\":\"High\"},\"payout_ratio\":{\"value\":5.27,\"assessment\":\"Watch\",\"risk_level\":\"Moderate\",\"what_it_measures\":\"Share of net income paid as dividends\",\"explanation\":\"Dividends are within the year's net income. It is below the lower quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates an unusual level that needs to be explained by the business context.\",\"strength\":false,\"limitation\":\"Cash flows can be volatile from one year to the next.\",\"confidence\":\"High\"},\"accruals_to_assets\":{\"value\":3.72,\"assessment\":\"Weak\",\"risk_level\":\"High\",\"what_it_measures\":\"Gap between earnings and operating cash (earnings quality)\",\"explanation\":\"The accruals to assets stands at 3.72%. It is above the upper quartile of listed African non-financial companies.\",\"financial_implication\":\"This indicates a pressure point for the company.\",\"strength\":false,\"limitation\":\"Cash flows can be volatile from one year to the next.\",\"confidence\":\"High\"}}}"
+  },
+  {
+    "id": "4SIJ.J_2014_m4_section_cash_flow",
+    "module": 4,
+    "task": "section_cash_flow",
+    "instruction": "Module 4: write the financial analysis in clear English. Write the cash flow section.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"interpretations\":{\"operating_cash_flow_margin\":{\"value\":8.73,\"assessment\":\"Neutral\",\"explanation\":\"The operating cash flow margin stands at 8.73%. It is between the lower quartile and the median of listed African non-financial companies.\"},\"cash_conversion\":{\"value\":36.57,\"assessment\":\"Neutral\",\"explanation\":\"The cash conversion stands at 36.57%. It is between the lower quartile and the median of listed African non-financial companies.\"},\"free_cash_flow_margin\":{\"value\":4.76,\"assessment\":\"Positive\",\"explanation\":\"Operating cash flow covers capital expenditure. It is between the median and the upper quartile of listed African non-financial companies.\"},\"capex_intensity\":{\"value\":3.97,\"assessment\":\"Neutral\",\"explanation\":\"The CAPEX intensity stands at 3.97%. It is between the lower quartile and the median of listed African non-financial companies.\"},\"payout_ratio\":{\"value\":5.27,\"assessment\":\"Watch\",\"explanation\":\"Dividends are within the year's net income. It is below the lower quartile of listed African non-financial companies.\"},\"accruals_to_assets\":{\"value\":3.72,\"assessment\":\"Weak\",\"explanation\":\"The accruals to assets stands at 3.72%. It is above the upper quartile of listed African non-financial companies.\"}}}",
+    "output": "## Cash Flow analysis\nOverall cash flow is mixed.\n- Operating cash flow margin of 8.73%: neutral. It is between the lower quartile and the median of listed African non-financial companies.\n- Cash conversion of 36.57%: neutral. It is between the lower quartile and the median of listed African non-financial companies.\n- Free cash flow margin of 4.76%: positive. Operating cash flow covers capital expenditure. It is between the median and the upper quartile of listed African non-financial companies.\n- CAPEX intensity of 3.97%: neutral. It is between the lower quartile and the median of listed African non-financial companies.\n- Payout ratio of 5.27%: watch. Dividends are within the year's net income. It is below the lower quartile of listed African non-financial companies.\n- Accruals to assets of 3.72%: weak. It is above the upper quartile of listed African non-financial companies."
+  },
+  {
+    "id": "4SIJ.J_2014_m4_synthesis",
+    "module": 4,
+    "task": "synthesis",
+    "instruction": "Module 4: write the financial analysis in clear English. Write the executive summary, risks, recommendations and final diagnosis.",
+    "input": "{\"country\":\"South Africa\",\"sector\":\"Technology\",\"financial_company\":false,\"year\":2014,\"currency\":\"ZAR\",\"unit\":\"millions\",\"assessments\":{\"profitability\":{\"gross_margin\":[57.73,\"Strong\"],\"ebitda_margin\":[23.87,\"Positive\"],\"operating_margin\":[16.71,\"Positive\"],\"net_profit_margin\":[13.69,\"Positive\"],\"effective_tax_rate\":[12.44,\"Watch\"],\"return_on_assets\":[10.28,\"Strong\"],\"return_on_capital_employed\":[29.36,\"Strong\"],\"return_on_equity\":[24.05,\"Strong\"]},\"liquidity\":{\"current_ratio\":[2.29,\"Strong\"],\"cash_ratio\":[0.51,\"Positive\"],\"working_capital_to_assets\":[52.65,\"Strong\"]},\"solvency\":{\"equity_multiplier\":[2.34,\"Neutral\"],\"equity_ratio\":[42.74,\"Neutral\"],\"debt_ratio\":[57.26,\"Neutral\"],\"debt_to_equity\":[0.0,\"Strong\"],\"net_debt_to_equity\":[-0.49,\"Strong\"],\"net_debt_to_ebitda\":[-1.16,\"Strong\"],\"interest_coverage\":[14.77,\"Strong\"],\"stable_funding_coverage\":[9.25,\"Strong\"]},\"efficiency\":{\"asset_turnover\":[0.75,\"Positive\"],\"receivable_days\":[353.8,\"Weak\"],\"payable_days\":[340.88,\"Watch\"]},\"cash_flow\":{\"operating_cash_flow_margin\":[8.73,\"Neutral\"],\"cash_conversion\":[36.57,\"Neutral\"],\"free_cash_flow_margin\":[4.76,\"Positive\"],\"capex_intensity\":[3.97,\"Neutral\"],\"payout_ratio\":[5.27,\"Watch\"],\"accruals_to_assets\":[3.72,\"Weak\"]}}}",
+    "output": "## Executive summary\nThe overall financial condition is sound. Main strengths: gross margin (57.73%); return on assets (10.28%); return on capital employed (29.36%). Main weaknesses: receivable days (353.80 days); accruals to assets (3.72%).\n## Risk identification\n- Operational weakness: receivable days (353.80 days).\n- Cash generation risk: accruals to assets (3.72%).\n## Strategic recommendations\n1. Shorten the operating cycle through faster collection, leaner inventory and balanced supplier terms. (linked to receivable days (353.80 days))\n2. Improve cash conversion, prioritise capital expenditure and align dividends with available cash. (linked to accruals to assets (3.72%))\n## Final diagnosis\nThe financial position is sound, based on 28 assessed indicators. This conclusion should be confirmed with several years of accounts, sector context and the notes to the financial statements."
+  }
+]
+
+next the model building so it is one transformer with 4 head, the calculation engine is deterministic so no learning.
+
+We'll do step by step:
+i need i four defferent part the head build seperatly, we will assume each of them take as input the correc shape is train seperatly
+Then without coding give instruction to merge them into one transformers
+
+be clear and explicit, no useless code.
+For each step explain.
+It will a transformer LLM training from scratch with 30 million parameters
+
+Architecture:
+  module 1: a transformers classication with its own tokens (type analysis: profitability, liquidity.. and all variables)
+  module 2: deterministic calculate engin no learning
+  module 3: same as module 1 but more sophisticated with its own tokens
+  module 4: take every else as input and do the modern transformers as we
+
+Two procedure options
+ - option 1:
+  module 1 -> module 2 -> module 3 -> module 4 -> loss
+  module 1 <- module 2 <- module 3 <- module 4 <- backpropagation
+
+  - option 2:
+  module 1 -> -> loss
+  module 1 <- backpropagation
+
+  module 2 -> -> loss
+  module 2 <- backpropagation
+
+  module 3 -> -> loss
+  module 3 <- backpropagation
+
+  module 4 -> -> loss
+  module 4 <- backpropagation
+
+Do option 1 first
